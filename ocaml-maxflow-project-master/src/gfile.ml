@@ -111,4 +111,29 @@ let from_file path =
   
   close_in infile ;
   final_graph
+
+let export pt g (conv:'a -> string) = 
+
+  (* Open a write-file. *)
+  let ff = open_out pt in
+
+  (* Write in this file. *)
+  fprintf ff " digraph finite_state_machine {
+  \n\tfontname=\"Helvetica,Arial,sans-serif\"
+  \n\tnode [fontname=\"Helvetica,Arial,sans-serif\"]
+  \n\tedge [fontname=\"Helvetica,Arial,sans-serif\"]
+	\n\trankdir=LR;
+	\n\tnode [shape = circle];\n\n" ;
+
+  (* Write all nodes (with fake coordinates) *)
+  n_iter_sorted g (fun id -> fprintf ff "\t%d;\n" id) ;
+  fprintf ff "\n" ;
+
+  (* Write all arcs *)
+  let _ = e_fold g (fun count arc -> fprintf ff "\t%d -> %d [label = \"%s\"];\n" arc.src arc.tgt (conv arc.lbl); count+1) 0 in
+  
+  fprintf ff "}" ;
+  
+  close_out ff ;
+  ()
   
