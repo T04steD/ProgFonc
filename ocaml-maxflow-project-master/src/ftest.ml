@@ -1,4 +1,5 @@
 open Gfile
+open Fordfulkerson
 
 let () =
 
@@ -13,6 +14,7 @@ let () =
          "    🟄  outfile : output file in which the result should be written.\n\n") ;
       exit 0
     end ;
+
 
 
 
@@ -32,9 +34,14 @@ let () =
 
   (* Rewrite the graph that has been read. *)
   (*let () = write_file outfile graph in
-
+  
   ()*)
 
-  let () = export "./graphs/graphex.txt" graph (fun a -> a) 
+  let sigma = source graph in
+  let sink = sink graph in
+  Printf.printf "LA SOURCE : %d LE PUITS : %d" sigma sink ;
+  Printf.printf "%B" (existpath graph sigma);
+
+  let () = export "./graphs/graphaled.txt" graph (fun a -> a)
 in ()
 
