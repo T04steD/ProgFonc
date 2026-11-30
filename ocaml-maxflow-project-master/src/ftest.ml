@@ -46,9 +46,9 @@ let () =
 
   let f = create_empty_flow graphi in
   let f2 = (add_to_flow f [(0,1);(1,5)] 5) in
-  List.iter (Printf.printf "%d,") (givpath graph [] 0);
-  Printf.printf "%d" (source f);
-  (*Printf.printf "%d" (maxpath (givpath f [] (0,0)) -1);*)
+  let path = givpathflow f [] (source f) in
+  let res = (maxpath path 0) in
+  Printf.printf "%d" res;
 
   let () = export "./graphs/graphflow.txt" f2 (fun (a,b) -> (string_of_int a ^ "/" ^  string_of_int b))
 in ()

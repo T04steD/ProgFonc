@@ -18,12 +18,17 @@ let rec existpath g src =
   | [] -> false
   | arclst -> List.for_all ( fun arc -> existpath g arc.tgt) arclst
 
-let rec givpath g acu src =
+let rec givpath (g:'a graph) acu src =
   if (src = sink g) then (src::acu) else
   match out_arcs g src with
   | [] -> raise (Graph_error ("pas de chemin?"))
   | arclst -> let nextnode = List.find (fun arc -> (existpath g arc.tgt)) arclst in givpath g (src::acu) nextnode.tgt
 
+let rec givpathflow (g:'a graph) acu src =
+  if (src = sink g) then (src::acu) else
+  match out_arcs g src with
+  | [] -> raise (Graph_error ("pas de chemin?"))
+  | arclst -> let nextnode = List.find (fun arc -> (existpath g arc.tgt)) arclst in givpath g (src::acu) nextnode.tgt
 
 let rec maxpath p acu = match p with
   | [] -> acu
