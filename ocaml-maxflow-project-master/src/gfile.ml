@@ -1,5 +1,6 @@
 open Graph
 open Printf
+open Fordfulkerson
     
 type path = string
 
@@ -137,3 +138,30 @@ let export pt g (conv:'a -> string) =
   close_out ff ;
   ()
   
+
+
+let exportflow pt (f:'a flow) (conv:'a -> string) = 
+
+  (* Open a write-file. *)
+  let ff = open_out pt in
+
+  (* Write in this file. *)
+  fprintf ff " digraph finite_state_machine {
+  \n\tfontname=\"Helvetica,Arial,sans-serif\"
+  \n\tnode [fontname=\"Helvetica,Arial,sans-serif\"]
+  \n\tedge [fontname=\"Helvetica,Arial,sans-serif\"]
+	\n\trankdir=LR;
+	\n\tnode [shape = circle];\n\n" ;
+
+  (* Write all nodes (with fake coordinates) *)
+  n_iter_sorted_flow f (fun id -> fprintf ff "\t%d;\n" id) ;
+  fprintf ff "\n" ;
+
+  (* Write all arcs *)
+  let _ = e_fold_flow f (fun count arc fl cap ->
+  fprintf ff "\t%d -> %d [label = \"%s/%s\"];\n" arc.src arc.tgt (conv fl) (conv cap); count+1) 0 in
+  
+  fprintf ff "}" ;
+  
+  close_out ff ;
+  ()

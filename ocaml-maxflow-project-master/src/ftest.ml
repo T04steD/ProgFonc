@@ -42,14 +42,15 @@ let () =
   let sink = sink graph in
   Printf.printf "LA SOURCE : %d LE PUITS : %d" sigma sink ;
   let graphi = (new_node graph 6) in
-  Printf.printf "%B\n" (existpath graphi 5);
+  Printf.printf "JE VAIS REUSSIR\n";
 
-  let f = create_empty_flow graphi in
-  let f2 = (add_to_flow f [(0,1);(1,5)] 5) in
-  let path = givpathflow f [] (source f) in
-  let res = (maxpath path 0) in
+  let f = create_empty_flow_from_string graphi in
+  let path = givpathflow f [] (sourceflow f) in
+  let pathval = givpathval f path in
+  let res = (maxpath pathval 0) in
+  let f2 = (add_to_flow f pathval res) in
   Printf.printf "%d" res;
 
-  let () = export "./graphs/graphflow.txt" f2 (fun (a,b) -> (string_of_int a ^ "/" ^  string_of_int b))
+  let () = exportflow "./graphs/graphflow.txt" f2 (string_of_int)
 in ()
 
