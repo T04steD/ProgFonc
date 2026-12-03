@@ -21,6 +21,8 @@ create_empty_flow_from_string crée un flux à 0 pour tous les arcs (de valeur s
 val create_empty_flow_from_string: string graph -> int flow
 val create_empty_flow: int graph -> int flow
 
+val existpathflow: 'a graph -> int -> bool
+
 (*givpathflow donne un chemin de la source vers le sink,
 givpathval renvoie la liste des flux et capacités de chaque arrête le long d'un chemin*)
 val givpathflow: 'a flow -> id list -> id -> id list
@@ -30,10 +32,13 @@ val givpathval: 'a flow -> id list -> ('a * 'a) list
 val maxpath: (int*int) list -> int -> int
 
 (*add_to_flow rajoute la valeur indiquée à tous les flux d'un chemin spécifié*)
-val add_to_flow: int flow -> (int * int) list -> int -> int flow
+val add_to_flow: int flow -> id list -> int -> int flow
 
 val n_iter_sorted_flow: 'a flow -> (id -> unit) -> unit
 val e_fold_flow : 'a flow -> ('b -> ('a * 'a) Graph.arc -> 'a -> 'a -> 'b) -> 'b -> 'b
+
+
+val createresidual: int flow -> int graph
 
 (*
 val fordfulkerson: 'a graph -> (int * 'a) graph*)

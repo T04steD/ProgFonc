@@ -49,12 +49,21 @@ let create_empty_flow_from_string g =
 
 
 
+let rec existpathflow (resi:'a graph) src =
+  if (src = sink resi) then true else
+  match out_arcs resi src with
+  | [] -> false
+  | arclst -> List.exists ( fun arc -> existpathflow resi arc.tgt) arclst
 
-let rec givpathflow (f:'a flow) acu src =
-  if (src = sink f) then List.rev (src::acu) else
+
+let rec givpathflow (f:'a flow) (resi:'a graph) acu src =
+  if (src = sinkflow f) then List.rev (src::acu) else
   match out_arcs f src with
   | [] -> raise (Graph_error ("pas de chemin?"))
-  | arclst -> let nextnode = List.find (fun arc -> (existpath f arc.tgt)) arclst in givpathflow f (src::acu) nextnode.tgt
+  | arclst -> let nextnode = List.find (fun arc -> match arc.lbl with 
+    | (a,b) -> if a=b then false else (existpathflow f arc.tgt)) arclst in givpathflow f (src::acu) nextnode.tgt
+
+
 
 let rec givpathval (f: 'a flow) listid = match listid with
   | [] -> []
@@ -68,20 +77,30 @@ let rec givpathval (f: 'a flow) listid = match listid with
 
 let rec maxpath p acu = match p with
   | [] -> acu
-  | (f,cap)::rest -> maxpath rest (max acu (cap-f))
+  | (f,cap)::rest -> maxpath rest (min acu (cap-f))
 
 
 
 let rec add_to_flow f lst n = match lst with
   | [] -> f
-  | (s,t)::rest -> match find_arc f s t with
-    | None -> raise (Graph_error ("pas trouvé"))
-    | Some old -> match old.lbl with
-      | (flo,cap) -> if (flo+n <= cap) then add_to_flow (new_arc f {src = old.src; tgt = old.tgt; lbl = (flo+n, cap)}) rest n
-                    else raise (Graph_error ("flow supérieur à la capacité"))
-                
+  | s::trest -> (match trest with
+    | [] -> f
+    | t::_ ->(match find_arc f s t with
+      | None -> raise (Graph_error ("pas trouvé"))
+      | Some old -> (match old.lbl with
+        | (flo,cap) -> if (flo+n <= cap) then add_to_flow (new_arc f {src = old.src; tgt = old.tgt; lbl = (flo+n, cap)}) trest n
+                      else raise (Graph_error ("flow supérieur à la capacité")))))
+                  
 let n_iter_sorted_flow gr f =
   let ids = n_fold gr (fun acc id -> id :: acc) [] in
   List.iter f (List.sort compare ids)
 let e_fold_flow (gr : 'a flow) f acu =
   e_fold gr (fun acu arc -> let (fl, cap) = arc.lbl in f acu arc fl cap) acu
+
+
+let createresidual (f:'a flow) =
+  let resi = empty_graph in
+  let resid = (n_fold f new_node resi) in
+  e_fold f (fun gag (a:(int*int) arc) -> match a.lbl with
+    | (sigma, gamma) -> let gigi = new_arc gag {src = a.src; tgt = a.tgt; lbl = (gamma - sigma)} in
+    new_arc gigi {src = a.tgt; tgt = a.src; lbl = sigma}) resid

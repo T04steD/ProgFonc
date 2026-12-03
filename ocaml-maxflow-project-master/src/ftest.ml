@@ -1,6 +1,6 @@
 open Gfile
 open Fordfulkerson
-open Graph
+(*open Graph*)
 
 let () =
 
@@ -38,19 +38,18 @@ let () =
   
   ()*)
 
-  let sigma = source graph in
-  let sink = sink graph in
-  Printf.printf "LA SOURCE : %d LE PUITS : %d" sigma sink ;
-  let graphi = (new_node graph 6) in
-  Printf.printf "JE VAIS REUSSIR\n";
-
-  let f = create_empty_flow_from_string graphi in
+  let f = create_empty_flow_from_string graph in
   let path = givpathflow f [] (sourceflow f) in
   let pathval = givpathval f path in
-  let res = (maxpath pathval 0) in
-  let f2 = (add_to_flow f pathval res) in
-  Printf.printf "%d" res;
+  let res = (maxpath pathval max_int) in
+  let f2 = (add_to_flow f path res) in
+  let path2 = givpathflow f2 [] (sourceflow f2) in
+  let pathval2 = givpathval f2 path2 in
+  let res2 = (maxpath pathval2 max_int) in
+  let f3 = (add_to_flow f2 path2 res2) in
+  let resd = (createresidual f3) in
 
-  let () = exportflow "./graphs/graphflow.txt" f2 (string_of_int)
+  let () = exportflow "./graphs/graphflow.txt" f3 (string_of_int) in
+  let () = export "./graphs/graphresi.txt" resd (string_of_int)
 in ()
 
