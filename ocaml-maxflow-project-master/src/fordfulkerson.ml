@@ -49,23 +49,24 @@ let create_empty_flow_from_string g =
 
 
 
-let rec existpathflow (resi:'a graph) src =
-  if (src = sink resi) then true else
+let rec existpathflow (f:int flow) (resi:int graph) visit src =
+  if (src = sinkflow f) then true else
   match out_arcs resi src with
   | [] -> false
-  | arclst -> List.exists ( fun arc -> existpathflow resi arc.tgt) arclst
+  | arclst -> List.exists ( fun arc -> if (arc.lbl = 0 || (List.mem arc.tgt visit)) then false else existpathflow f resi (src::visit) arc.tgt) arclst
 
 
-let rec givpathflow (f:'a flow) (resi:'a graph) acu src =
+let rec givpathflow (f:int flow) (resi:int graph) acu visit src =
   if (src = sinkflow f) then List.rev (src::acu) else
-  match out_arcs f src with
+  match out_arcs resi src with
   | [] -> raise (Graph_error ("pas de chemin?"))
   | arclst -> let nextnode = List.find (fun arc -> match arc.lbl with 
-    | (a,b) -> if a=b then false else (existpathflow f arc.tgt)) arclst in givpathflow f (src::acu) nextnode.tgt
+    | 0 -> false
+    | _ -> (existpathflow f resi [] arc.tgt && (not (List.mem arc.tgt visit)))) arclst in givpathflow f resi (src::acu) (src::visit) nextnode.tgt
 
 
 
-let rec givpathval (f: 'a flow) listid = match listid with
+let rec givpathval (f: int flow) listid = match listid with
   | [] -> []
   | s::trest -> match trest with
     | [] -> []

@@ -21,12 +21,12 @@ create_empty_flow_from_string crée un flux à 0 pour tous les arcs (de valeur s
 val create_empty_flow_from_string: string graph -> int flow
 val create_empty_flow: int graph -> int flow
 
-val existpathflow: 'a graph -> int -> bool
+val existpathflow: int flow -> int graph -> int list -> int -> bool
 
 (*givpathflow donne un chemin de la source vers le sink,
 givpathval renvoie la liste des flux et capacités de chaque arrête le long d'un chemin*)
-val givpathflow: 'a flow -> id list -> id -> id list
-val givpathval: 'a flow -> id list -> ('a * 'a) list
+val givpathflow: int flow -> int graph -> id list -> id list -> id -> id list
+val givpathval: int flow -> id list -> (int * int) list
 
 (*maxpath renvoie la valeur maximale que l'on peut incrémenter le long d'un chemin donné*)
 val maxpath: (int*int) list -> int -> int
